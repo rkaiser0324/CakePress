@@ -190,16 +190,15 @@ class CakeEmbeddedDispatcher {
         // If URL has a query part, set its values as standard $_GET
 
         if ($parts !== false && isset($parts['query']) && !empty($parts['query'])) {
-            $pairs = explode('&', $parts['query']);
+            // Decode the query exactly as PHP does for $_GET.  Assigning the raw, still-encoded
+            // values made CakePHP re-encode them when building links, so every pagination hop
+            // added another layer of encoding (%2F -> %252F -> %25252F ...), creating an
+            // infinite crawler trap.
+            parse_str($parts['query'], $query);
 
-
-            foreach ($pairs as $pair) {
-                if (strpos($pair, '=')) {
-                    list($name, $value) = explode('=', $pair);
-
-                    $_GET[$name] = $value;
-                    $_REQUEST[$name] = $value;
-                }
+            foreach ($query as $name => $value) {
+                $_GET[$name] = $value;
+                $_REQUEST[$name] = $value;
             }
         }
 
